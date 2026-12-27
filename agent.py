@@ -5,6 +5,7 @@
 
 import os
 
+import streamlit as st
 from dotenv import load_dotenv
 from langchain.tools import tool
 from langchain.agents import create_agent
@@ -20,11 +21,20 @@ from python_executor import execute_python
 
 load_dotenv()
 
+# First, check local environment variables
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+# If not found, check Streamlit Cloud Secrets
+if not GOOGLE_API_KEY:
+    try:
+        GOOGLE_API_KEY = st.secrets.get("GOOGLE_API_KEY")
+    except (FileNotFoundError, KeyError):
+        GOOGLE_API_KEY = None
 
 if not GOOGLE_API_KEY:
     raise ValueError(
-        "GOOGLE_API_KEY not found. Please check your .env file."
+        "GOOGLE_API_KEY not found. Please configure it "
+        "in your .env file or Streamlit Cloud Secrets."
     )
 
 llm = ChatGoogleGenerativeAI(
